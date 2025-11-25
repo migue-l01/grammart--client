@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Grammart Cyber </title>
+<style>
+/* ---------- Variables & Reset ---------- */
+:root{
+  --bg:#0b0b0b; --card:#0f0f0f; --accent:#B7FF3A; --muted:#cfcfcf; --glass: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:var(--muted);background:linear-gradient(180deg,#020202 0%, #071014 100%);}
+img{max-width:100%;display:block}
+button{cursor:pointer}
+/* ---------- Preloader ---------- */
+#preloader{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#000 0%, rgba(0,0,0,0.6) 70%);z-index:9999}
+.loader{width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--accent),transparent 20%);display:grid;place-items:center;animation:spin 1.8s linear infinite;box-shadow:0 8px 40px rgba(0,0,0,0.6)}
+.loader > div{width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,#000,#111);box-shadow:0 6px 20px rgba(0,0,0,0.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- Nav (floating + fixed) ---------- */
+.nav{position:fixed;left:50%;transform:translateX(-50%);top:18px;border-radius:14px;padding:10px 22px;background:linear-gradient(90deg, rgba(183,255,58,0.12), rgba(255,255,255,0.02));backdrop-filter:blur(8px);display:flex;gap:20px;align-items:center;z-index:1200;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+.nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:10px;font-weight:600}
+.nav a.active{color:#000;background:var(--accent);padding:6px 14px;box-shadow:0 6px 18px rgba(183,255,58,0.14);}
+.brand{font-weight:800;color:var(--accent);letter-spacing:0.4px}
+/* pending button */
+#pendingBtn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 12px;border-radius:10px;color:var(--muted);font-weight:700}
+/* ---------- Hero / Slider ---------- */
+.hero{min-height:62vh;display:grid;grid-template-columns:1fr;align-items:center;padding:110px 20px 40px;}
+.hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:18px}
+.hero::before {
+  content:"";
+  position:absolute; inset:0;
+  background:rgba(0,0,0,0.4);
+}
+
+.slider{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,0.7);background:linear-gradient(180deg,#071018 0%, #071014 100%)}
+.slide{padding:56px;min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.slide h1{font-size:28px;color:var(--accent);}
+.slide p{color:var(--muted);line-height:1.5}
+.slider .controls{position:absolute;inset:auto 18px 18px auto;display:flex;gap:8px}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:var(--muted)}
+/* ---------- Services Grid ---------- */
+.services{padding:32px 20px 120px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.service-card{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--glass);position:relative;overflow:hidden;transition:transform .28s ease,box-shadow .28s ease}
+.service-card:hover{transform:translateY(-8px);box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+.service-card h3{color:var(--accent);margin-bottom:10px}
+.service-list{display:grid;gap:8px}
+.service-item{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,0.01),transparent);border:1px solid rgba(255,255,255,0.03)}
+.service-item label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.service-item input[type=checkbox]{width:18px;height:18px}
+.price{font-weight:700;color:var(--accent)}
+/* dropdown / hover details */
+.service-item .more{display:none}
+.service-item:hover .more{display:block}
+/* drag area */
+.drag-area{margin-top:12px;border:2px dashed rgba(183,255,58,0.12);padding:22px;border-radius:10px;text-align:center}
+.small-input, .textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);margin-top:8px}
+.textarea{min-height:88px;resize:vertical}
+.choose-file{display:inline-block;margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--accent);color:#000;font-weight:700}
+.get-started{position:fixed;right:24px;bottom:96px;background:var(--accent);color:#000;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 18px 40px rgba(0,0,0,0.6);border:none;z-index:1100;display:none}
+/* show when any service open */
+.get-started.show{display:block}
+/* Cart */
+.cart{position:fixed;right:22px;bottom:18px;width:320px;background:linear-gradient(180deg,#071018,#05070a);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 60px rgba(0,0,0,0.7);z-index:1200}
+.cart h4{color:var(--accent);margin-bottom:8px}
+.cart-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);padding:8px;border-radius:8px}
+.remove{background:transparent;border:0;color:#ff7b7b;font-weight:700}
+.cart-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.pay-btn{background:var(--accent);border:none;padding:10px 12px;border-radius:10px;font-weight:800}
+/* WhatsApp */
+.whats{position:fixed;right:20px;bottom:160px;background:linear-gradient(180deg,#25D366,#128C7E);border-radius:50%;width:64px;height:64px;display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,0.4);z-index:1200}
+.whats img{width:36px}
+/* Login modal */
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,rgba(0,0,0,0.55),rgba(0,0,0,0.65));z-index:1400}
+.modal .panel{width:420px;background:linear-gradient(180deg,#0b0b0b,#0f1412);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+.input{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)}
+.close-x{position:absolute;right:14px;top:12px;color:var(--muted);font-weight:800}
+/* Admin toast */
+.toast{position:fixed;left:20px;bottom:20px;background:#111;border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+/* Popups */
+.popup{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,0.6);z-index:1500}
+.popup .box{background:#0b0b0b;padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);width:480px;max-width:96%;display:flex;flex-direction:column}
+.popup .box .content{max-height:70vh;overflow-y:auto;padding-right:6px}
+.popup .box .footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.required{color:#ff7b7b;margin-left:6px}
+
+/* Pending services panel (added) */
+#pendingPanel{position:fixed;left:20px;top:80px;width:320px;background:linear-gradient(180deg,#071018,#05070a);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 60px rgba(0,0,0,0.7);z-index:1200;display:none}
+#pendingPanel h4{color:var(--accent);margin-bottom:8px}
+.pending-list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.pending-item{padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+.pending-item .meta{font-size:13px;color:#9d9d9d}
+.pending-item .status.pending{color:#f1c40f;font-weight:800}
+.pending-item .status.completed{color:#27ae60;font-weight:800}
+.pending-item .status.refunded{color:#ff7b7b;font-weight:800}
+.pending-item .drop{display:none;padding:8px;margin-top:8px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.03)}
+.pending-item.open .drop{display:block}
+
+/* Responsive */
+@media(max-width:900px){.services{grid-template-columns:1fr}.nav{left:12px;transform:none;top:14px}.cart{right:12px;width:290px} #pendingPanel{display:none !important}}
+</style>
+</head>
+<body>
+<div id="preloader"><div class="loader"><div></div></div></div>
+<nav class="nav">
+  <div class="brand">GRAMMART</div>
+  <a href="#home" class="active">Home</a>
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+  <!-- NEW: pending services quick open -->
+  <button id="pendingBtn">Pending Services</button>
+  <!-- link to admin dashboard -->
+
+</nav>
+
+<!-- Pending Panel (client-side) -->
+<div id="pendingPanel">
+  <h4>My Services</h4>
+  <div class="pending-list" id="pendingList">
+    <!-- Filled dynamically -->
+  </div>
+  <div style="margin-top:8px;text-align:right"><button id="closePending" class="btn-ghost">Close</button></div>
+</div>
+
+<header class="hero" id="home">
+  <div class="hero-inner">
+    <div class="slider" id="slider">
+      <div class="slide" data-index="0">
+        <h1>Make admin tasks disappear — we handle the paperwork.</h1>
+        <p>Smooth, fast, secure assistance with government forms, KRA, NTSA, eCitizen and more — all in one place. Minimal fuss, maximum speed.</p>
+      </div>
+      <div class="slide" data-index="1" style="display:none">
+        <h1>Perfect CVs & Job Applications</h1>
+        <p>Formatting, upload assistance, and interview questionnaire handling that helps you shine — we write, you interview.</p>
+      </div>
+      <div class="slide" data-index="2" style="display:none">
+        <h1>Designs that convert</h1>
+        <p>Logos, flyers, bookcovers and more — professional visual identity to match your story.</p>
+      </div>
+      <div class="controls" style="right:18px;bottom:18px;position:absolute">
+        <button id="prev" class="btn-ghost">◀</button>
+        <button id="next" class="btn-ghost">▶</button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="services" id="services">
+  <!-- (unchanged) ... same service cards you provided ... -->
+  <!-- Government Services Card -->
+  <div class="service-card" data-service-group="gov">
+    <h3>Government & eCitizen Services</h3>
+    <div class="service-list">
+      <div class="service-item">
+        <label><input type="checkbox" data-price="800" data-name="KRA PIN Registration" data-service-key="kra_pin"> KRA PIN Registration <span class="price">(KSh 800)</span></label>
+      </div>
+      <div class="service-item">
+        <label><input type="checkbox" data-price="1200" data-name="Filing Tax Returns" data-service-key="kra_returns"> Filing Tax Returns (VAT/ITI/Rental) <span class="price">(KSh 1,200)</span></label>
+      </div>
+      <div class="service-item">
+        <label><input type="checkbox" data-price="700" data-name="Tax Compliance Certificate" data-service-key="kra_tcc"> Tax Compliance Certificate (TCC) <span class="price">(KSh 700)</span></label>
+      </div>
+      <div class="service-item">
+        <label><input type="checkbox" data-price="900" data-name="NTSA Driving License Application" data-service-key="ntsa_license"> NTSA Driving License Application <span class="price">(KSh 900)</span></label>
+      </div>
+      <div class="service-item">
+        <label><input type="checkbox" data-price="1100" data-name="Vehicle Registration & Transfer" data-service-key="ntsa_vehicle"> Vehicle Registration & Transfer <span class="price">(KSh 1,100)</span></label>
+      </div>
+      <div style="margin-top:10px">
+        <button class="choose-file" data-open-form-default="kra">Open KRA Options</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document & Media Services -->
+  <div class="service-card" data-service-group="doc">
+    <h3>Document & Media Services</h3>
+    <div class="service-list">
+      <div class="service-item">
+        <label><input type="checkbox" data-price="1200" data-name="CV Writing"> CV Writing & Job Applications <span class="price">(KSh 1,200)</span></label>
+      </div>
+      <div class="service-item">
+        <label><input type="checkbox" data-price="600" data-name="Questionnaire Answers"> Interview / Questionnaire Answers <span class="price">(KSh 600)</span></label>
+      </div>
+      <div class="drag-area" data-drop-for="doc">
+        <div class="drop-text">Drop documents here</div>
+        <div style="margin-top:10px">or <label class="choose-file">Choose file<input type="file" style="display:none" data-file-for="doc"></label></div>
+      </div>
+      <textarea class="textarea" placeholder="Describe how the job should be done..." data-desc-for="doc"></textarea>
+    </div>
+  </div>
+
+  <!-- Tech & Digital Literacy -->
+  <div class="service-card" data-service-group="tech">
+    <h3>Tech & Digital Literacy</h3>
+    <div class="service-list">
+      <div class="service-item"><label><input type="checkbox" data-price="2200" data-name="Advanced IT Skills"> Advanced IT Skills (Coding, Design, Marketing) <span class="price">(KSh 2,200)</span></label></div>
+      <div class="service-item"><label><input type="checkbox" data-price="1800" data-name="Social Media Mgmt"> Digital Marketing Services <span class="price">(KSh 1,800)</span></label></div>
+      <textarea class="textarea" placeholder="Describe your needs..." data-desc-for="tech"></textarea>
+    </div>
+  </div>
+
+  <!-- Graphic Design -->
+  <div class="service-card" data-service-group="design">
+    <h3>Graphic Design</h3>
+    <div class="service-list">
+      <div class="service-item"><label><input type="checkbox" data-price="1000" data-name="Logo"> Logo Design <span class="price">(KSh 1,000)</span></label></div>
+      <div class="service-item"><label><input type="checkbox" data-price="700" data-name="Flyer"> Flyer / Poster <span class="price">(KSh 700)</span></label></div>
+      <div class="drag-area" data-drop-for="design">
+        <div class="drop-text">Send inspo (optional) — drop images here</div>
+        <div style="margin-top:10px">or <label class="choose-file">Choose file<input type="file" style="display:none" data-file-for="design"></label></div>
+      </div>
+      <textarea class="textarea" placeholder="Design notes or color palette..." data-desc-for="design"></textarea>
+    </div>
+  </div>
+
+  <!-- Academics & Assignments -->
+  <div class="service-card" data-service-group="acad">
+    <h3>Academics & Assignments</h3>
+    <div class="service-list">
+      <div class="service-item"><label><input type="checkbox" data-price="900" data-name="Common Units" data-service-key="acad_common"> Common Units & Assignments <span class="price">(KSh 900)</span></label></div>
+      <div class="service-item"><label><input type="checkbox" data-price="1500" data-name="Research/Project"> Research / Project Help <span class="price">(KSh 1,500)</span></label></div>
+      <div style="margin-top:10px"><button class="choose-file" data-open-form-default="acad">Enter Institution / Login</button></div>
+      <textarea class="textarea" placeholder="Tell us more (deadline, instructions)..." data-desc-for="acad"></textarea>
+    </div>
+  </div>
+
+</section>
+
+<!-- Get Started button (shows when any service open) -->
+<button id="globalGetStarted" class="get-started">Get Started — Send to Admin</button>
+
+<!-- Cart -->
+<div class="cart" id="cart">
+  <h4>Cart — <small id="cartCount">0</small> items</h4>
+  <div class="cart-list" id="cartList"></div>
+  <div class="cart-footer">
+    <div><strong>Total:</strong> <span id="total">KSh 0</span></div>
+    <div>
+      <button id="payBtn" class="pay-btn">Pay & Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp -->
+<a class="whats" id="whatsLink" title="Chat on WhatsApp" href="https://wa.me/254704957245" target="_blank" rel="noopener">
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffffff' d='M16 3C9.4 3 4 8.4 4 15c0 2.6.8 5 2.2 7l-2 7 7-2c1.9.9 4.1 1.2 6 1.2 6.6 0 12-5.4 12-12S22.6 3 16 3zM22.3 20.8c-.4 1.1-2 2.1-3.1 2.3-.8.2-1.6.3-2.4.1-.9-.2-1.7-.6-2.6-1.2-2.2-1.5-3.7-4.6-4-6.4-.2-1.6.5-2.2 1.6-2.7.6-.3 1.2-.5 1.8-.6.3 0 .6-.1.8.1.3.2.7.9.9 1.3.1.2.1.4 0 .6-.1.2-.2.4-.3.6-.1.1-.2.2-.3.3-.2.2-.4.5-.5.8-.2.4-.1.8.2 1.3.3.5.9 1.1 1.9 1.7 1.1.7 2.1 1 3.2.6.6-.2 1.5-.8 1.8-1.3.3-.5.6-1 .8-1.3.2-.3.4-.4.6-.3.4.2 1.2.9 1 2.1z'/></svg>" alt="wa">
+</a>
+
+<!-- Login Modal (shows on open) -->
+<div class="modal" id="loginModal" style="display:none">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="color:var(--accent)">Welcome — Sign in / Sign up</h3><div class="close-x" id="closeLogin">✕</div></div>
+    <input placeholder="Full name" id="nameInput" class="input" />
+    <input placeholder="Phone (07...)" id="phoneInput" class="input" />
+    <input placeholder="Email" id="emailInput" class="input" />
+    <div style="display:flex;gap:8px;margin-top:8px"><button id="signupBtn" class="choose-file">Sign up</button><button id="loginBtn" class="btn-ghost">Log in</button></div>
+    <p style="margin-top:10px;color:#8f8f8f;font-size:13px">You must be logged in to submit tasks. We'll use your phone & email to contact you.</p>
+  </div>
+</div>
+
+<!-- Generic popup (forms like KRA / Acad) -->
+<div id="genericPopup" class="popup" style="display:none">
+  <div class="box" id="popupBox">
+    <h4 id="popupTitle">Form</h4>
+    <div class="content" id="popupContent">
+      <!-- fields injected dynamically -->
+    </div>
+    <div class="footer">
+      <button id="popupCancel" class="btn-ghost">Cancel</button>
+      <button id="popupDone" class="choose-file">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- M-Pesa Payment Popup (simulation) -->
+<div id="mpesaPopup" class="popup" style="display:none">
+  <div class="box">
+    <h4>Pay with M-Pesa</h4>
+    <p>You will receive an M-Pesa prompt on your phone. Enter your M-Pesa PIN to confirm payment (simulation).</p>
+    <input id="mpesaPhone" class="input" placeholder="Enter phone (eg 2547...)" />
+    <input id="mpesaPin" class="input" placeholder="Enter M-Pesa PIN (simulation)" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button id="mpesaConfirm" class="choose-file">Confirm</button><button id="mpesaCancel" class="btn-ghost">Cancel</button></div>
+  </div>
+</div>
+
+<!-- DELIVERY POPUP (choose WhatsApp or Email) -->
+<div id="deliveryPopup" class="popup" style="display:none">
+  <div class="box">
+    <h4>How would you like to receive your completed document?</h4>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="deliverWhats" class="choose-file">WhatsApp</button>
+      <button id="deliverEmail" class="btn-ghost">Email</button>
+    </div>
+    <div style="margin-top:10px;color:#9d9d9d;font-size:13px">Choose how the admin should deliver the final files (WhatsApp number or email).</div>
+  </div>
+</div>
+
+<!-- admin notification -->
+<div id="toast" class="toast" style="display:none">Task sent to admin</div>
+
+<script type="module">
+
+const preloader = document.getElementById('preloader');
+window.addEventListener('load', ()=> {
+  setTimeout(()=>preloader.style.display='none', 700);
+});
+
+/* local state */
+// These will store all data locally in the browser's memory/storage
+let user = JSON.parse(localStorage.getItem('grammart_user')||'null');
+let cart = JSON.parse(localStorage.getItem('grammart_cart')||'[]');
+let adminTasks = JSON.parse(localStorage.getItem('grammart_admin')||'[]');
+
+const cartList = document.getElementById('cartList');
+const totalEl = document.getElementById('total');
+const cartCount = document.getElementById('cartCount');
+const globalGetStarted = document.getElementById('globalGetStarted');
+const loginModal = document.getElementById('loginModal');
+const mpesaPopup = document.getElementById('mpesaPopup');
+const popup = document.getElementById('genericPopup');
+const popupContent = document.getElementById('popupContent');
+const popupTitle = document.getElementById('popupTitle');
+const toast = document.getElementById('toast');
+const deliveryPopup = document.getElementById('deliveryPopup');
+
+let pendingCheckbox = null; 
+
+function ensureLoginModal(){
+  if(!user){ 
+    loginModal.style.display='grid'; 
+    return false;
+  } else { 
+    loginModal.style.display='none'; 
+    return true;
+  }
+}
+ensureLoginModal();
+
+/* slider (unchanged) */
+let idx=0;
+const slides=document.querySelectorAll('.slide');
+document.getElementById('next').addEventListener('click',()=>showSlide(idx+1));
+document.getElementById('prev').addEventListener('click',()=>showSlide(idx-1));
+function showSlide(i){
+  slides[idx].style.display='none';
+  idx=(i+slides.length)%slides.length;
+  slides[idx].style.display='block';
+}
+setInterval(()=>showSlide(idx+1),6000);
+
+/* forms schema (unchanged) */
+const serviceForms = {
+  kra_pin: {
+    title: 'KRA PIN Registration',
+    fields: [
+      {id:'idNumber',label:'National ID number',required:true,type:'text'},
+      {id:'fullName',label:'Full names (as per ID)',required:true,type:'text'},
+      {id:'dob',label:'Date of birth',required:true,type:'date'},
+      {id:'phone',label:'Phone number',required:true,type:'tel'},
+      {id:'email',label:'Email address',required:true,type:'email'},
+      {id:'address',label:'Physical address and county',required:false,type:'text'},
+      {id:'incomeType',label:'Type of income',required:true,type:'select',options:['Employment','Rental','Business']}
+    ]
+  },
+  kra_returns: {
+    title: 'Filing Tax Returns',
+    fields:[
+      {id:'kraPin',label:'KRA PIN',required:true,type:'text'},
+      {id:'itaxPwd',label:'iTax Password',required:true,type:'password'},
+      {id:'bankDocs',label:'Bank statements (file upload)',required:false,type:'file'},
+      {id:'rentalAgreements',label:'Rental agreements (if any)',required:false,type:'text'},
+      {id:'businessRecords',label:'Business records (brief)',required:false,type:'textarea'},
+      {id:'employerDetails',label:'Employer details',required:false,type:'text'}
+    ]
+  },
+  kra_tcc: {
+    title: 'Tax Compliance Certificate (TCC)',
+    fields:[
+      {id:'kraPin',label:'KRA PIN',required:true,type:'text'},
+      {id:'itaxLogin',label:'iTax Login',required:true,type:'text'},
+      {id:'returnsProof',label:'Proof of filed returns (file)',required:false,type:'file'},
+      {id:'noOutstanding',label:'No outstanding tax liabilities',required:true,type:'checkbox'}
+    ]
+  },
+  ntsa_license: {
+    title: 'NTSA Driving License Application',
+    fields:[
+      {id:'id',label:'National ID',required:true,type:'text'},
+      {id:'passportPhoto',label:'Passport photo (file)',required:true,type:'file'},
+      {id:'timsLogin',label:'NTSA TIMS login',required:true,type:'text'},
+      {id:'drivingSchool',label:'Driving school certificate (file)',required:true,type:'file'},
+      {id:'medicalCert',label:'Medical certificate (Class A)',required:true,type:'file'}
+    ]
+  },
+  ntsa_vehicle: {
+    title: 'Vehicle Registration & Transfer',
+    fields:[
+      {id:'timsLogin',label:'NTSA TIMS login',required:true,type:'text'},
+      {id:'buyerId',label:'Buyer ID copy (file)',required:true,type:'file'},
+      {id:'sellerId',label:'Seller ID copy (file)',required:true,type:'file'},
+      {id:'logbook',label:'Logbook (file)',required:true,type:'file'},
+      {id:'saleAgreement',label:'Sale agreement (file)',required:true,type:'file'},
+      {id:'buyerKra',label:"Buyer's KRA PIN",required:true,type:'text'},
+      {id:'sellerKra',label:"Seller's KRA PIN",required:true,type:'text'}
+    ]
+  },
+  acad_common: {
+    title:'Common Unit / Assignment Login',
+    fields:[
+      {id:'institution',label:'Institution',required:true,type:'text'},
+      {id:'username',label:'Institution login (email/username)',required:true,type:'text'},
+      {id:'password',label:'Institution password',required:true,type:'password'},
+      {id:'course',label:'Course / Unit',required:false,type:'text'}
+    ]
+  }
+};
+
+/* ---------- Add/remove services & UI ---------- */
+function refreshCartUI(){
+  cartList.innerHTML='';
+  let total=0;
+  cart.forEach((it,i)=>{
+    total+=Number(it.price||0);
+    const el=document.createElement('div');
+    el.className='cart-item';
+    el.innerHTML=`
+      <div>
+        <strong>${escapeHtml(it.name)}</strong>
+        <div style="font-size:12px;color:#9d9d9d">${escapeHtml(it.formSummary||'')}</div>
+      </div>
+      <div>KSh ${Number(it.price)} <button class='remove' data-i='${i}'>Remove</button></div>
+    `;
+    cartList.appendChild(el);
+  });
+  totalEl.innerText=`KSh ${total}`;
+  cartCount.innerText=cart.length;
+  localStorage.setItem('grammart_cart',JSON.stringify(cart));
+  
+  // Show 'Get Started' button only when cart has items
+  globalGetStarted.classList.toggle('show', cart.length > 0);
+}
+refreshCartUI();
+
+function summarizeForm(data){
+  if(!data) return '';
+  try{
+    const keys=Object.keys(data||{});
+    return keys.map(k=>{
+      const val = Array.isArray(data[k]) ? data[k].join(', ') : String(data[k]||'');
+      return `${k.substring(0,3)}:${val}`.slice(0,30); 
+    }).join(' | ');
+  }catch(e){return ''}
+}
+
+function escapeHtml(str){
+  return String(str||'').replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+}
+
+document.querySelectorAll('.service-item input[type=checkbox]').forEach(ch=>{
+  ch.addEventListener('change', (e)=>{
+    const name = ch.dataset.name || ch.closest('label').innerText.trim();
+    const price = Number(ch.dataset.price||0);
+    const key = ch.dataset.serviceKey; 
+    
+    if(ch.checked){
+      if(key && serviceForms[key]){ 
+        pendingCheckbox = {el: ch, name, price, key};
+        openServiceForm(key);
+      } else {
+        // If no form, add immediately
+        cart.push({name, price, formData: null, formSummary: ''});
+        refreshCartUI();
+      }
+    } else {
+      // remove from cart when unchecked
+      cart = cart.filter(it => it.name !== name);
+      refreshCartUI();
+    }
+  });
+});
+
+document.querySelectorAll('button[data-open-form-default]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const serviceKey = e.target.dataset.openFormDefault;
+    
+    if (serviceKey === 'acad') {
+      const chk = btn.closest('.service-card').querySelector('input[data-service-key="acad_common"]');
+      if (chk && chk.checked) {
+        pendingCheckbox = {el: chk, name: chk.dataset.name, price: Number(chk.dataset.price), key: 'acad_common'};
+        openServiceForm('acad_common');
+      } else if (chk) {
+        alert("Please select the 'Common Units & Assignments' checkbox first.");
+      }
+      return;
+    }
+
+    alert(`This button should dynamically open a form based on the selected KRA/NTSA service. Please select a checkbox first.`);
+  });
+});
+
+
+/* ---------- Open & handle dynamic forms ---------- */
+function openServiceForm(key) {
+  const schema = serviceForms[key];
+  if (!schema) return;
+  popupTitle.textContent = schema.title;
+  popupContent.innerHTML = '';
+  schema.fields.forEach(f => {
+    const field = document.createElement('div');
+    field.style.marginBottom = '10px';
+    let html = `<label>${f.label}${f.required ? '<span class="required">*</span>' : ''}</label>`;
+    if (f.type === 'select') {
+      html += `<select id="${f.id}" class="input">${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`;
+    } else if (f.type === 'textarea') {
+      html += `<textarea id="${f.id}" class="textarea" placeholder="${f.label}"></textarea>`;
+    } else if (f.type === 'checkbox') {
+      html += `<input type="checkbox" id="${f.id}" style="margin-left:6px">`;
+    } else if (f.type === 'file') {
+      html += `<input type="file" id="${f.id}" class="small-input">`;
+    } else {
+      html += `<input type="${f.type}" id="${f.id}" class="input" placeholder="${f.label}">`;
+    }
+    field.innerHTML = html;
+    popupContent.appendChild(field);
+  });
+  popup.style.display = 'grid';
+  
+  document.getElementById('popupDone').scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+/* ---------- Form popup actions ---------- */
+document.getElementById('popupCancel').onclick = () => {
+  popup.style.display = 'none';
+  if (pendingCheckbox) {
+    pendingCheckbox.el.checked = false;
+    cart = cart.filter(it => it.name !== pendingCheckbox.name);
+    refreshCartUI();
+    pendingCheckbox = null;
+  }
+};
+
+document.getElementById('popupDone').onclick = () => {
+  const schema = serviceForms[pendingCheckbox.key];
+  const data = {};
+  let valid = true;
+  schema.fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (!el) return;
+    if (f.type === 'checkbox') data[f.id] = el.checked;
+    else if (f.type === 'file') data[f.id] = el.files.length > 0 ? Array.from(el.files).map(f => f.name).join(', ') : '';
+    else data[f.id] = el.value.trim();
+    
+    if (f.required && !data[f.id] && f.type !== 'file') valid = false;
+  });
+  if (!valid) { alert('Please fill in all required fields'); return; }
+
+  const formSummary = summarizeForm(data);
+  
+  const existingIndex = cart.findIndex(it => it.name === pendingCheckbox.name);
+  if (existingIndex > -1) {
+    cart[existingIndex].formData = data;
+    cart[existingIndex].formSummary = formSummary;
+  } else {
+    cart.push({ name: pendingCheckbox.name, price: pendingCheckbox.price, formData: data, formSummary });
+  }
+  
+  refreshCartUI();
+
+  popup.style.display = 'none';
+  pendingCheckbox.el.checked = true;
+  pendingCheckbox = null;
+};
+
+/* ---------- Cart remove ---------- */
+cartList.addEventListener('click', e => {
+  if (e.target.classList.contains('remove')) {
+    const i = Number(e.target.dataset.i);
+    
+    const removedItemName = cart[i].name;
+    document.querySelectorAll('.service-item input[type=checkbox]').forEach(ch => {
+      if (ch.dataset.name === removedItemName) {
+        ch.checked = false;
+      }
+    });
+
+    cart.splice(i, 1);
+    refreshCartUI();
+  }
+});
+
+/* ---------- Get Started ---------- */
+document.getElementById('globalGetStarted').onclick = () => {
+  if (!ensureLoginModal()) return; 
+  document.getElementById('payBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+/* ---------- Payment & Delivery Flow (PURE FRONTEND SIMULATION) ---------- */
+document.getElementById('payBtn').onclick = () => {
+  if (!ensureLoginModal()) return;
+  if (!cart.length) return alert('Cart is empty. Please select a service first.');
+  deliveryPopup.style.display = 'grid';
+};
+
+document.getElementById('mpesaCancel').onclick = () => mpesaPopup.style.display = 'none';
+document.getElementById('mpesaConfirm').onclick = () => {
+  const phone = document.getElementById('mpesaPhone').value.trim();
+  
+  if (!phone) return alert('Please enter the phone number to receive the MPesa prompt.'); 
+  
+  mpesaPopup.style.display = 'none';
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 2500);
+
+  // SIMULATE TASK CREATION (Store in localStorage as if sent to admin)
+  const task = {
+    client: user,
+    cart,
+    total: cart.reduce((s,it)=>s+Number(it.price||0),0),
+    timeCreated: new Date().toISOString(),
+    status: "pending",
+    deliveryMethod: window.__pendingDelivery || 'email',
+  };
+  
+  // Save task locally
+  adminTasks.push(task);
+  localStorage.setItem('grammart_admin', JSON.stringify(adminTasks));
+
+  cart = [];
+  refreshCartUI();
+  
+  alert(`Payment simulated! Task details saved locally as a successful submission. We will contact you via ${task.deliveryMethod} shortly.`);
+};
+
+document.getElementById('deliverWhats').onclick = () => {
+  window.__pendingDelivery = 'whatsapp';
+  deliveryPopup.style.display = 'none';
+  mpesaPopup.style.display = 'grid';
+};
+document.getElementById('deliverEmail').onclick = () => {
+  window.__pendingDelivery = 'email';
+  deliveryPopup.style.display = 'none';
+  mpesaPopup.style.display = 'grid';
+};
+
+/* ---------- Login & signup ---------- */
+document.getElementById('loginBtn').onclick = () => {
+  const phone = document.getElementById('phoneInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  
+  if (!phone && !email) return alert('Enter phone or email to log in (simulation)');
+  
+  if(user && (user.phone === phone || user.email === email)){
+    ensureLoginModal();
+  } else {
+    alert('Log in failed. Please sign up first (simulation)');
+  }
+};
+
+document.getElementById('signupBtn').onclick = () => {
+  const name = document.getElementById('nameInput').value.trim();
+  const phone = document.getElementById('phoneInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  
+  if (!name || !phone || !email) return alert('Please fill all fields');
+  
+  if (!/^(0|254)\d{9}$/.test(phone)) return alert('Please enter a valid phone number (e.g., 07XXXXXXXX or 2547XXXXXXXX)');
+
+  user = { name, phone, email };
+  localStorage.setItem('grammart_user', JSON.stringify(user));
+  ensureLoginModal();
+};
+
+document.getElementById('closeLogin').onclick = () => {
+  loginModal.style.display = 'none';
+};
+
+</script>
+</body>
+</html>
